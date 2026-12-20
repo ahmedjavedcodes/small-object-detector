@@ -1,0 +1,67 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Small Object Detection Using YOLOv8</title>
+<style>
+@page{size:A4;margin:18mm}
+body{font-family:Helvetica,Arial,sans-serif;font-size:11pt;line-height:1.4;color:#111}
+h1{text-align:center;font-size:22pt;margin:0 0 4px}.sub{text-align:center;margin:2px 0}
+h2{font-size:14pt;margin-top:20px;border-bottom:1px solid #999;padding-bottom:2px}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #444;padding:4px 8px;text-align:left}th{background:#eee}
+img{max-width:100%}.fig{page-break-inside:avoid;text-align:center;margin:10px 0}.cap{font-size:9.5pt;color:#333}
+.two img{width:49%}.note{background:#fff7e0;border:1px solid #d9b44a;padding:6px 10px;font-size:10pt}
+</style></head><body>
+<h1>Small Object Detection Using YOLOv8</h1>
+<p class="sub"><b>Baseline vs Fine-Tuned Model on VisDrone</b></p>
+<p class="sub">AI 375 – Computer Vision, Assignment 2</p>
+<p class="sub"><b>Muhammad Ahmed Javed</b> | F2023376340 | Section A3</p>
+<p class="sub">GitHub: https://github.com/ahmedjavedcodes/small-object-detector</p>
+
+<h2>1. Introduction</h2>
+<p>Objects in aerial and traffic imagery often occupy only a few pixels, appear in dense groups and are partly occluded. This project fine-tunes a pretrained YOLOv8n detector on VisDrone2019-DET and compares it with the pretrained (COCO) baseline, with the goal of improving small-object detection.</p>
+
+<h2>2. Dataset</h2>
+<p>VisDrone2019-DET (Kaggle: banuprasadb/visdrone-dataset) with ten classes: pedestrian, people, bicycle, car, van, truck, tricycle, awning-tricycle, bus and motor. Labels are already in YOLO format (class, normalized x-centre, y-centre, width, height), so no conversion was needed. The notebook locates the train, val and test-dev folders and writes <i>visdrone.yaml</i>. The test-challenge split has no labels and is not used. Images are resized to 640 × 640 by Ultralytics.</p>
+
+<h2>3. Training Configuration</h2>
+<table><tr><th>Setting</th><th>Value</th></tr>
+<tr><td>Architecture / weights</td><td>YOLOv8n, pretrained (yolov8n.pt)</td></tr>
+<tr><td>Epochs</td><td>50</td></tr><tr><td>Image size</td><td>640 × 640</td></tr>
+<tr><td>Batch size</td><td>8</td></tr><tr><td>Optimizer</td><td>SGD</td></tr>
+<tr><td>Initial learning rate</td><td>0.01</td></tr><tr><td>Early-stopping patience</td><td>15</td></tr>
+<tr><td>Random seed</td><td>42</td></tr><tr><td>Hardware</td><td>NVIDIA Tesla T4 (Kaggle)</td></tr></table>
+<p>Settings are taken from <i>results/args.yaml</i>. The validation split monitors training and selects the best checkpoint; test-dev is never used for training or checkpoint selection.</p>
+
+<h2>4. Fine-Tuned Model Results (10 classes)</h2>
+<p>The precision–recall curve gives <b>mAP@0.5 = 32.1%</b>. The F1 curve peaks at <b>36.5% at confidence 0.189</b>, and maximum recall is 61.0%. Per-class average precision at IoU 0.5:</p>
+<table><tr><th>Class</th><th>AP@0.5</th><th>Class</th><th>AP@0.5</th></tr>
+<tr><td>pedestrian</td><td>0.328</td><td>truck</td><td>0.303</td></tr>
+<tr><td>people</td><td>0.265</td><td>tricycle</td><td>0.219</td></tr>
+<tr><td>bicycle</td><td>0.083</td><td>awning-tricycle</td><td>0.121</td></tr>
+<tr><td>car</td><td>0.738</td><td>bus</td><td>0.423</td></tr>
+<tr><td>van</td><td>0.377</td><td>motor</td><td>0.350</td></tr></table>
+<p>Large, frequent classes (car, bus) score highest. Small or rare classes (bicycle, awning-tricycle, tricycle) score lowest, which matches the difficulty of small-object detection.</p>
+<div class="fig two"><img src="curves/BoxPR_curve.svg"><img src="curves/BoxF1_curve.svg"><div class="cap">Figure 1. Precision–recall and F1–confidence curves.</div></div>
+<div class="fig two"><img src="curves/BoxP_curve.svg"><img src="curves/BoxR_curve.svg"><div class="cap">Figure 2. Precision and recall versus confidence.</div></div>
+
+<h2>5. Confusion Matrix</h2>
+<div class="fig two"><img src="confusion_matrix/confusion_matrix.svg"><img src="confusion_matrix/confusion_matrix_normalized.svg"><div class="cap">Figure 3. Confusion matrix (counts, left) and normalized by true class (right). The background row and column show missed objects and false positives.</div></div>
+
+<h2>6. Baseline vs Fine-Tuned Comparison</h2>
+<p>The pretrained COCO model and VisDrone use different label sets, so the direct comparison is class-agnostic (single class) on the same test-dev images at 640 px.</p>
+<table><tr><th>Metric</th><th>Baseline</th><th>Fine-tuned</th></tr>
+<tr><td>Precision</td><td>—</td><td>—</td></tr><tr><td>Recall</td><td>—</td><td>—</td></tr>
+<tr><td>mAP@0.5</td><td>—</td><td>—</td></tr><tr><td>mAP@0.5:0.95</td><td>—</td><td>—</td></tr>
+<tr><td>Inference time (ms) / FPS</td><td>—</td><td>—</td></tr></table>
+<p class="note">These values are not in the repository yet. They come from <i>comparison_table.csv</i>, produced when the notebook is run on Kaggle. Fill them in before submitting.</p>
+<h2>7. Qualitative Comparisons</h2>
+<p>Ground truth, baseline and fine-tuned predictions on the same test images.</p>
+<div class="fig"><img src="comparisons/comparison_1.png"><div class="cap">Figure 4</div></div>
+<div class="fig"><img src="comparisons/comparison_2.png"><div class="cap">Figure 5</div></div>
+<div class="fig"><img src="comparisons/comparison_3.png"><div class="cap">Figure 6</div></div>
+<div class="fig"><img src="comparisons/comparison_4.png"><div class="cap">Figure 7</div></div>
+<div class="fig"><img src="comparisons/comparison_5.png"><div class="cap">Figure 8</div></div>
+
+<h2>8. Video Demonstration</h2>
+<p>A short traffic video processed with the fine-tuned model is in the repository at <i>results/video/demo_video.mp4</i>.</p>
+
+<h2>9. Limitations and Conclusion</h2>
+<p>The ten-class metrics cannot be compared directly with the class-agnostic baseline figures. Results also vary with object scale, scene density, occlusion and confidence threshold. Fine-tuning on VisDrone gives a detector that handles all ten aerial classes, with strong results on cars and buses and clear room to improve on small, rare classes such as bicycles and awning-tricycles.</p>
+</body></html>
