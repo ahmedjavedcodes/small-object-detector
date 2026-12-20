@@ -55,4 +55,4 @@ results/comparisons/                  qualitative baseline vs fine-tuned images 
 results/confusion_matrix/             confusion matrix (raw and normalized)
 results/curves/                       box F1, precision, recall and PR curves
 results/video/demo_video.mp4          demo video
-results/Technical_Report.pdf          technical report (source: results/report.html)
+results/Assignment-2.pdf              technical report (source: results/report.html)
