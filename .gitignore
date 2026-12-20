@@ -1,0 +1,3 @@
+runs/
+*.pyc
+.ipynb_checkpoints/
