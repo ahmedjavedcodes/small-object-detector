@@ -29,5 +29,10 @@ have different label sets. The fine-tuned model's 10-class result is reported se
 mAP@0.5:0.95, inference time (ms), FPS. Extra analysis: small-object recall, crowded vs sparse scenes, false positives per image.
 
 FILES
-small_object_detection_yolov8.ipynb  source code (save the version WITH outputs before uploading to GitHub)
-results/                              put the files from outputs/ here (best.pt, report, video, charts)
+small_object_detection_yolov8.ipynb  source code
+requirements.txt                      Python dependencies
+results/args.yaml                     training settings used
+results/comparisons/                  qualitative baseline vs fine-tuned images (comparison_1-5.png)
+results/confusion_matrix/             confusion matrix (raw and normalized)
+results/curves/                       box F1, precision, recall and PR curves
+results/video/demo_video.mp4          demo video
