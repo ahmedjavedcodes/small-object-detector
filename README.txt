@@ -28,6 +28,25 @@ Both models are evaluated on the same test-dev images at 640 px, batch 16, class
 have different label sets. The fine-tuned model's 10-class result is reported separately. Metrics: precision, recall, mAP@0.5,
 mAP@0.5:0.95, inference time (ms), FPS. Extra analysis: small-object recall, crowded vs sparse scenes, false positives per image.
 
+RESULTS (fine-tuned YOLOv8n, 10 classes, read from results/curves/BoxPR_curve.svg and BoxF1_curve.svg)
+Overall: mAP@0.5 = 32.1%, best F1 = 36.5% at confidence 0.189, max recall = 61.0%.
+
+Class             AP@0.5
+pedestrian        0.328
+people            0.265
+bicycle           0.083
+car               0.738
+van               0.377
+truck             0.303
+tricycle          0.219
+awning-tricycle   0.121
+bus               0.423
+motor             0.350
+all classes       0.321
+
+Small, rare classes (bicycle, awning-tricycle, tricycle) score lowest; large, frequent classes (car, bus) score highest.
+See results/confusion_matrix/ for per-class errors and results/comparisons/ for baseline vs fine-tuned examples.
+
 FILES
 small_object_detection_yolov8.ipynb  source code
 requirements.txt                      Python dependencies
